@@ -99,7 +99,9 @@ class UnalignedStruct(Struct):
     def __set__(self, obj: Optional["LTR390"], value: int) -> None:
         pack_into(self.format, self._buffer, 1, value)
         with obj.i2c_device as i2c:
-            i2c.write(self._buffer)
+            # only send the register's own bytes; the 4th byte of the packed
+            # value would spill into the next register
+            i2c.write(self._buffer, end=1 + self._num_bytes)
 
 
 class CV:
